@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 10, "column": 0}, "map": {"version":3,"sources":["file:///Users/chuyian/Developer/personal-website/pages/_app.js"],"sourcesContent":["import '../src/index.css';\nimport '../src/App.css';\nimport TopNav from '../src/components/TopNav';\nimport Footer from '../src/components/Footer';\n\nexport default function MyApp({ Component, pageProps }) {\n  return (\n    <>\n      <TopNav />\n      <Component {...pageProps} />\n      <Footer />\n    </>\n  );\n}\n"],"names":["MyApp","Component","pageProps","TopNav","Footer"],"mappings":";;;;;;;;;;;;;;;;;;;;;;;;;AAKe,SAASA,MAAM,EAAEC,SAAS,EAAEC,SAAS,EAAE;IACpD,qBACE;;0BACE,qKAACC;;;;;0BACD,qKAACF;gBAAW,GAAGC,SAAS;;;;;;0BACxB,qKAACE;;;;;;;AAGP"}}]
-}

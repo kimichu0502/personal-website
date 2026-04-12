@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///Users/chuyian/Developer/personal-website/pages/experience.js"],"sourcesContent":["import Head from 'next/head';\nimport Link from 'next/link';\nimport Experience from '../src/components/Experience';\n\nexport default function ExperiencePage() {\n  return (\n    <>\n      <Head>\n        <title>Experience | Yi-An(Kimi) Chu</title>\n        <meta\n          name=\"description\"\n          content=\"Featured projects plus detailed professional, teaching, and community experience for Yi-An Chu.\"\n        />\n      </Head>\n      <main className=\"experience-page\">\n        <section className=\"experience-page-inner\">\n          <div className=\"page-nav\">\n            <Link href=\"/\">Back to home</Link>\n          </div>\n          <Experience />\n        </section>\n      </main>\n    </>\n  );\n}\n"],"names":["ExperiencePage","name","content","className","href","Experience"],"mappings":";;;;;AAAA;AACA;;;;;;;;;;AAGe,SAASA;IACtB,qBACE;;0BACE,qKAAC,gIAAI;;kCACH,qKAAC;kCAAM;;;;;;kCACP,qKAAC;wBACCC,MAAK;wBACLC,SAAQ;;;;;;;;;;;;0BAGZ,qKAAC;gBAAKC,WAAU;0BACd,cAAA,qKAAC;oBAAQA,WAAU;;sCACjB,qKAAC;4BAAIA,WAAU;sCACb,cAAA,qKAAC,gIAAI;gCAACC,MAAK;0CAAI;;;;;;;;;;;sCAEjB,qKAACC;;;;;;;;;;;;;;;;;;AAKX"}}]
-}
