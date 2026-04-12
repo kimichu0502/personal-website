@@ -1,15 +1,15 @@
 self.__BUILD_MANIFEST = {
   "/": [
-    "static/chunks/0cj4~sbzg-tmj.js"
+    "static/chunks/12b.ka2ybu60k.js"
   ],
   "/_error": [
-    "static/chunks/0.hxtfveuwj_d.js"
+    "static/chunks/08~51nvzg2763.js"
   ],
   "/experience": [
-    "static/chunks/0m~0cu7qbj9bw.js"
+    "static/chunks/0be2wl28opoqv.js"
   ],
   "/resume": [
-    "static/chunks/0il1d033aopez.js"
+    "static/chunks/14br3g4o-h2sg.js"
   ],
   "__rewrites": {
     "afterFiles": [],

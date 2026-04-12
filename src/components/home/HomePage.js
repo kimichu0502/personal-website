@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { PROFILE_PHOTO } from '../../constants/publicAssets';
 import experiences from '../../data/experiences';
@@ -33,25 +34,24 @@ function HomePage() {
   const [activeBrainCategory, setActiveBrainCategory] = useState('projects');
   const [activeBrainNode, setActiveBrainNode] = useState('tasktrain');
   /* Default slightly below 100%: layout uses extra spacing (inverse of zoom) for a calmer map. */
-  const [atlasGraphZoom, setAtlasGraphZoom] = useState(0.9);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+  const [atlasGraphZoom, setAtlasGraphZoom] = useState(() => {
+    if (typeof window === 'undefined') return 0.9;
     try {
       const raw = window.localStorage.getItem(IDEA_ATLAS_GRAPH_ZOOM_KEY);
-      if (raw == null) return;
+      if (raw == null) return 0.9;
       const n = Number.parseFloat(raw);
       if (
         Number.isFinite(n) &&
         n >= IDEA_ATLAS_GRAPH_ZOOM_MIN &&
         n <= IDEA_ATLAS_GRAPH_ZOOM_MAX
       ) {
-        setAtlasGraphZoom(n);
+        return n;
       }
     } catch {
       /* ignore */
     }
-  }, []);
+    return 0.9;
+  });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -79,15 +79,12 @@ function HomePage() {
   }, [heroProgress]);
 
   useEffect(() => {
-    if (heroProgress < 1 && heroHoldProgress !== 0) {
-      setHeroHoldProgress(0);
-    }
-  }, [heroProgress, heroHoldProgress]);
-
-  useEffect(() => {
     const stepProgress = (delta) => {
       setHeroProgress((prev) => {
         const next = Math.max(0, Math.min(1, prev + delta));
+        if (next < 1) {
+          setHeroHoldProgress(0);
+        }
         return next;
       });
     };
@@ -527,9 +524,11 @@ function HomePage() {
           <h2>About Me</h2>
           <div className="about-layout about-flat">
             <div className="about-image-wrap">
-              <img
+              <Image
                 src={PROFILE_PHOTO}
                 alt="Yi-An (Kimi) Chu profile"
+                width={112}
+                height={112}
                 className="about-profile-image"
               />
             </div>
