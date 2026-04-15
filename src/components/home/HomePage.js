@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { PROFILE_PHOTO } from '../../constants/publicAssets';
+import profileFlipPhoto from '../../../IMG_9186.jpeg';
 import experiences from '../../data/experiences';
 import featuredProjects from '../../data/featuredProjects';
 import {
@@ -25,33 +27,48 @@ const IDEA_ATLAS_GRAPH_ZOOM_MIN = 0.62;
 const IDEA_ATLAS_GRAPH_ZOOM_MAX = 1.12;
 const IDEA_ATLAS_GRAPH_ZOOM_STEP = 0.02;
 
+const ABOUT_DEFAULT_PARAS = [
+  'Hi! I am Yi-An (Kimi) Chu, a Computer Science student at the University of Toronto with a strong interest in backend systems, software fundamentals, and building practical tools that support learning and community.',
+  'I enjoy translating ideas into clean, maintainable products, and I care about clear communication, thoughtful user experience, and reliable implementation.',
+];
+
 function HomePage() {
+  const router = useRouter();
+  const PROFILE_COIN_DOUBLE_TAP_MS = 320;
   const HERO_HOLD_TARGET = 0.12;
   const landingRef = useRef(null);
   const touchStartRef = useRef(null);
+  const aboutSectionRef = useRef(null);
+  const flipNavigateTimeoutRef = useRef(null);
+  const coinInnerRef = useRef(null);
+  const coinAngleRef = useRef(0);
+  const isFlipTransitioningRef = useRef(false);
+  const lastCoinTapTsRef = useRef(0);
   const [heroProgress, setHeroProgress] = useState(0);
   const [heroHoldProgress, setHeroHoldProgress] = useState(0);
   const [activeBrainCategory, setActiveBrainCategory] = useState('projects');
   const [activeBrainNode, setActiveBrainNode] = useState('tasktrain');
   /* Default slightly below 100%: layout uses extra spacing (inverse of zoom) for a calmer map. */
-  const [atlasGraphZoom, setAtlasGraphZoom] = useState(() => {
-    if (typeof window === 'undefined') return 0.9;
+  const [atlasGraphZoom, setAtlasGraphZoom] = useState(0.9);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     try {
       const raw = window.localStorage.getItem(IDEA_ATLAS_GRAPH_ZOOM_KEY);
-      if (raw == null) return 0.9;
+      if (raw == null) return;
       const n = Number.parseFloat(raw);
       if (
         Number.isFinite(n) &&
         n >= IDEA_ATLAS_GRAPH_ZOOM_MIN &&
         n <= IDEA_ATLAS_GRAPH_ZOOM_MAX
       ) {
-        return n;
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setAtlasGraphZoom(n);
       }
     } catch {
       /* ignore */
     }
-    return 0.9;
-  });
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -61,6 +78,19 @@ function HomePage() {
       /* ignore */
     }
   }, [atlasGraphZoom]);
+
+  useEffect(
+    () => () => {
+      if (flipNavigateTimeoutRef.current) {
+        window.clearTimeout(flipNavigateTimeoutRef.current);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    router.prefetch('/alice-bd');
+  }, [router]);
 
   useEffect(() => {
     if (!landingRef.current) return;
@@ -482,6 +512,41 @@ function HomePage() {
     visibleBrainNodeIds
   );
 
+  const triggerProfileCoinSecret = () => {
+    if (isFlipTransitioningRef.current) return;
+    isFlipTransitioningRef.current = true;
+    if (coinInnerRef.current) {
+      coinAngleRef.current += 900;
+      coinInnerRef.current.style.transform = `rotateY(${coinAngleRef.current}deg)`;
+    }
+    aboutSectionRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+    if (flipNavigateTimeoutRef.current) {
+      window.clearTimeout(flipNavigateTimeoutRef.current);
+    }
+    flipNavigateTimeoutRef.current = window.setTimeout(() => {
+      router.push('/alice-bd');
+    }, 900);
+  };
+
+  const handleProfileCoinClick = (event) => {
+    if (event.detail < 2) return;
+    triggerProfileCoinSecret();
+  };
+
+  const handleProfileCoinPointerUp = (event) => {
+    if (event.pointerType !== 'touch') return;
+    const now = Date.now();
+    if (now - lastCoinTapTsRef.current <= PROFILE_COIN_DOUBLE_TAP_MS) {
+      lastCoinTapTsRef.current = 0;
+      triggerProfileCoinSecret();
+      return;
+    }
+    lastCoinTapTsRef.current = now;
+  };
+
   const handleBrainCategory = (categoryId) => {
     const category = brainCategories.find((item) => item.id === categoryId);
     setActiveBrainCategory(categoryId);
@@ -520,29 +585,48 @@ function HomePage() {
           </header>
         </section>
 
-        <section className="landing-section">
+        <section className="landing-section" ref={aboutSectionRef}>
           <h2>About Me</h2>
           <div className="about-layout about-flat">
             <div className="about-image-wrap">
-              <Image
-                src={PROFILE_PHOTO}
-                alt="Yi-An (Kimi) Chu profile"
-                width={112}
-                height={112}
-                className="about-profile-image"
-              />
+              <button
+                type="button"
+                className="about-profile-coin"
+                onClick={handleProfileCoinClick}
+                onPointerUp={handleProfileCoinPointerUp}
+                aria-label="Flip profile photo"
+              >
+                <span
+                  className="about-profile-coin-inner"
+                  ref={coinInnerRef}
+                >
+                  <span className="about-profile-face about-profile-face-front">
+                    <Image
+                      src={PROFILE_PHOTO}
+                      alt="Yi-An (Kimi) Chu profile"
+                      width={112}
+                      height={112}
+                      className="about-profile-image"
+                    />
+                  </span>
+                  <span className="about-profile-face about-profile-face-back">
+                    <Image
+                      src={profileFlipPhoto}
+                      alt="Yi-An (Kimi) Chu alternate profile"
+                      width={112}
+                      height={112}
+                      className="about-profile-image"
+                    />
+                  </span>
+                </span>
+              </button>
             </div>
             <div className="about-copy">
               <p>
-                Hi! I am Yi-An (Kimi) Chu, a Computer Science student at the
-                University of Toronto with a strong interest in backend
-                systems, software fundamentals, and building practical tools
-                that support learning and community.
+                {ABOUT_DEFAULT_PARAS[0]}
               </p>
               <p>
-                I enjoy translating ideas into clean, maintainable products,
-                and I care about clear communication, thoughtful user
-                experience, and reliable implementation.
+                {ABOUT_DEFAULT_PARAS[1]}
               </p>
             </div>
           </div>
