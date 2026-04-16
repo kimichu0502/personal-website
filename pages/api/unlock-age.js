@@ -7,7 +7,11 @@ export default function handler(req, res) {
   const expectedAge = String(process.env.AGE_CODE ?? '').replace(/\D/g, '').slice(0, 2);
 
   if (!expectedAge) {
-    return res.status(500).json({ ok: false, error: 'Missing AGE_CODE' });
+    return res.status(503).json({
+      ok: false,
+      error: 'misconfigured',
+      detail: 'Set AGE_CODE in Vercel Project → Settings → Environment Variables (Production).',
+    });
   }
 
   if (submittedAge === expectedAge) {

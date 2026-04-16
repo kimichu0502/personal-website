@@ -22,9 +22,6 @@
 .env.production.local
 private/alice-images/
 
-# Alice BD timeline photos — served via /api/timeline-photo* from private/ or local public/ copy; do not commit
-public/images/Alice/
-
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
