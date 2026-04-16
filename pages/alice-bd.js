@@ -519,15 +519,6 @@ export default function AliceBirthdayPage({ timelineRows }) {
 
   const handleBirthdayWishChange = (event) => {
     const next = event.target.value;
-    if (next.length === 0) {
-      setBirthdayWishInput('');
-      setBirthdayWishes([]);
-      setWishCelebration(false);
-      setBirthdayGiftUnlocked(false);
-      setBlownFlameCount(0);
-      setFlyingFlames([]);
-      return;
-    }
     setBirthdayWishInput(next);
   };
 
