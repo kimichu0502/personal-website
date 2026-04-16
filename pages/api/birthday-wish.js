@@ -28,7 +28,11 @@ export default async function handler(req, res) {
   const expectedCode = String(process.env.ANNIVERSARY_CODE ?? '').replace(/\D/g, '').slice(0, 4);
 
   if (!expectedCode) {
-    return res.status(500).json({ ok: false, error: 'Missing ANNIVERSARY_CODE' });
+    return res.status(503).json({
+      ok: false,
+      error: 'misconfigured',
+      detail: 'Set ANNIVERSARY_CODE in Vercel environment variables.',
+    });
   }
 
   if (submittedCode !== expectedCode) {

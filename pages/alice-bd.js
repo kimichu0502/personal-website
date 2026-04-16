@@ -77,7 +77,7 @@ function EducationUnlockErrorBubble({ message }) {
   );
 }
 
-export default function AliceBirthdayPage() {
+export default function AliceBirthdayPage({ timelineRows }) {
   const [dateDigits, setDateDigits] = useState(['', '', '', '']);
   const [typedLen, setTypedLen] = useState(0);
   const [isCheckingCode, setIsCheckingCode] = useState(false);
@@ -107,7 +107,6 @@ export default function AliceBirthdayPage() {
   const [storageHydrated, setStorageHydrated] = useState(false);
   /** Fetched from /api/timeline-notes after unlock; not in the JS bundle */
   const [timelineNotes, setTimelineNotes] = useState(null);
-  const [timelineRows, setTimelineRows] = useState([]);
 
   useEffect(() => {
     try {
@@ -324,44 +323,6 @@ export default function AliceBirthdayPage() {
         }
       } catch {
         if (!cancelled) setTimelineNotes({});
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [storageHydrated, isUnlocked, dateDigits]);
-
-  useEffect(() => {
-    if (!storageHydrated || !isUnlocked) {
-      setTimelineRows([]);
-      return;
-    }
-    const code = dateDigits.join('');
-    if (code.length !== 4) return;
-
-    let cancelled = false;
-
-    (async () => {
-      try {
-        const res = await fetch('/api/timeline-photos', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code }),
-        });
-        if (cancelled) return;
-        if (!res.ok) {
-          setTimelineRows([]);
-          return;
-        }
-        const data = await res.json();
-        if (data?.ok && Array.isArray(data.timelineRows)) {
-          setTimelineRows(data.timelineRows);
-        } else {
-          setTimelineRows([]);
-        }
-      } catch {
-        if (!cancelled) setTimelineRows([]);
       }
     })();
 
@@ -821,33 +782,32 @@ export default function AliceBirthdayPage() {
                 {timelineRows
                   .filter((row) => Array.isArray(row.photos) && row.photos[0]?.src)
                   .map((row, idx) => {
-                  const note =
-                    timelineNotes != null ? String(timelineNotes[row.year] ?? '').trim() : '';
-                  return (
-                    <div key={row.year} className="alice-timeline-item">
-                      <div
-                        className={`alice-timeline-row ${idx % 2 === 0 ? 'is-year-left' : 'is-year-right'}`}
-                      >
-                        <div className="alice-timeline-year-stack">
-                          <div className="alice-timeline-year">
-                            <span>{row.year}</span>
+                    const note =
+                      timelineNotes != null ? String(timelineNotes[row.year] ?? '').trim() : '';
+                    return (
+                      <div key={row.year} className="alice-timeline-item">
+                        <div
+                          className={`alice-timeline-row ${idx % 2 === 0 ? 'is-year-left' : 'is-year-right'}`}
+                        >
+                          <div className="alice-timeline-year-stack">
+                            <div className="alice-timeline-year">
+                              <span>{row.year}</span>
+                            </div>
+                            {note ? <p className="alice-timeline-note">{note}</p> : null}
                           </div>
-                          {note ? <p className="alice-timeline-note">{note}</p> : null}
+                          <figure className="alice-timeline-photo">
+                            <Image
+                              src={row.photos[0].src}
+                              alt={row.photos[0].file}
+                              width={420}
+                              height={300}
+                              className="alice-timeline-image"
+                            />
+                          </figure>
                         </div>
-                        <figure className="alice-timeline-photo">
-                          <Image
-                            src={row.photos[0].src}
-                            alt={row.photos[0].file}
-                            width={420}
-                            height={300}
-                            className="alice-timeline-image"
-                            unoptimized
-                          />
-                        </figure>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
               </div>
 
               <div className="age-unlock-wrap">
@@ -1111,4 +1071,42 @@ export default function AliceBirthdayPage() {
       </div>
     </>
   );
+}
+
+export async function getStaticProps() {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const imagesDir = path.join(process.cwd(), 'public', 'images', 'Alice');
+  let files = [];
+  try {
+    files = fs.readdirSync(imagesDir);
+  } catch {
+    files = [];
+  }
+
+  const grouped = {};
+  files.forEach((file) => {
+    const m = file.match(/^(\d{4})_w_Alice/i);
+    if (!m) return;
+    const year = m[1];
+    if (!grouped[year]) grouped[year] = [];
+    grouped[year].push({
+      file,
+      src: `/images/Alice/${file}`,
+    });
+  });
+
+  const timelineRows = Object.entries(grouped)
+    .sort((a, b) => Number(b[0]) - Number(a[0]))
+    .map(([year, photos]) => ({
+      year,
+      photos: photos.sort((p1, p2) => p1.file.localeCompare(p2.file)),
+    }));
+
+  return {
+    props: {
+      timelineRows,
+    },
+  };
 }
