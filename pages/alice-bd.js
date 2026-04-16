@@ -2,7 +2,6 @@ import Head from 'next/head';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { PROFILE_PHOTO } from '../src/constants/publicAssets';
-import profileFlipPhoto from '../IMG_9186.jpeg';
 
 const BIRTHDAY_MESSAGE =
   '給愛麗絲:\n愛麗絲生日大大大快樂！嘻嘻希望你喜歡接下來的這些，（也謝謝你給我不想讀期末可以做的東西（？\n不知道有沒有喜歡但其實重點是 我愛你🫶';
@@ -13,6 +12,7 @@ const HAPPY_BIRTHDAY_AUDIO_SRC =
 const GIFT_PHOTO_SRC = '/images/Alice/IMG_9483.JPG';
 const GIFT_FOR_YOU_IMAGE_SRC = '/images/Alice/messageImage_1776111276767.jpg';
 const GIFT_HAT_DEFAULT_POS = { x: 0.26, y: 0.5 };
+const PROFILE_FLIP_PHOTO_SRC = '/images/Alice/IMG_9186.jpeg';
 
 const GIFT_HAT_OPTIONS = [
   { id: 'h1', src: '/images/gift-hats/alice-gift-hat-01.png', label: 'Sky stars' },
@@ -727,7 +727,7 @@ export default function AliceBirthdayPage({ timelineRows }) {
                     </span>
                     <span className="about-profile-face about-profile-face-back">
                       <Image
-                        src={profileFlipPhoto}
+                        src={PROFILE_FLIP_PHOTO_SRC}
                         alt="Yi-An (Kimi) Chu alternate profile"
                         width={112}
                         height={112}

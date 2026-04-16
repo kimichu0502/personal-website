@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export default function handler(req, res) {
-  const filePath = path.join(process.cwd(), 'private', 'alice-images', 'IMG_2981.JPG');
+  const filePath = path.join(process.cwd(), 'public', 'images', 'Alice', 'IMG_2981.JPG');
 
   try {
     const img = fs.readFileSync(filePath);
