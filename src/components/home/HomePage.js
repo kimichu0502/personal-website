@@ -3,7 +3,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { PROFILE_PHOTO } from '../../constants/publicAssets';
-import profileFlipPhoto from '../../../IMG_9186.jpeg';
 import experiences from '../../data/experiences';
 import featuredProjects from '../../data/featuredProjects';
 import {
@@ -31,6 +30,7 @@ const ABOUT_DEFAULT_PARAS = [
   'Hi! I am Yi-An (Kimi) Chu, a Computer Science student at the University of Toronto with a strong interest in backend systems, software fundamentals, and building practical tools that support learning and community.',
   'I enjoy translating ideas into clean, maintainable products, and I care about clear communication, thoughtful user experience, and reliable implementation.',
 ];
+const PROFILE_FLIP_PHOTO_SRC = '/images/Alice/IMG_9186.jpeg';
 
 function HomePage() {
   const router = useRouter();
@@ -611,7 +611,7 @@ function HomePage() {
                   </span>
                   <span className="about-profile-face about-profile-face-back">
                     <Image
-                      src={profileFlipPhoto}
+                      src={PROFILE_FLIP_PHOTO_SRC}
                       alt="Yi-An (Kimi) Chu alternate profile"
                       width={112}
                       height={112}
