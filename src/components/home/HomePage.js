@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 import { PROFILE_PHOTO } from '../../constants/publicAssets';
 import experiences from '../../data/experiences';
 import featuredProjects from '../../data/featuredProjects';
@@ -30,20 +29,34 @@ const ABOUT_DEFAULT_PARAS = [
   'Hi! I am Yi-An (Kimi) Chu, a Computer Science student at the University of Toronto with a strong interest in backend systems, software fundamentals, and building practical tools that support learning and community.',
   'I enjoy translating ideas into clean, maintainable products, and I care about clear communication, thoughtful user experience, and reliable implementation.',
 ];
-const PROFILE_FLIP_PHOTO_SRC = '/images/Alice/IMG_9186.jpeg';
+const HERO_HOLD_TARGET = 0.12;
+const MOBILE_LAYOUT_MQ = '(max-width: 900px)';
+const COARSE_POINTER_MQ = '(pointer: coarse)';
+
+function useStaticHero() {
+  const [staticHero, setStaticHero] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mobileMq = window.matchMedia(MOBILE_LAYOUT_MQ);
+    const coarseMq = window.matchMedia(COARSE_POINTER_MQ);
+    const sync = () => setStaticHero(mobileMq.matches || coarseMq.matches);
+    sync();
+    mobileMq.addEventListener('change', sync);
+    coarseMq.addEventListener('change', sync);
+    return () => {
+      mobileMq.removeEventListener('change', sync);
+      coarseMq.removeEventListener('change', sync);
+    };
+  }, []);
+
+  return staticHero;
+}
 
 function HomePage() {
-  const router = useRouter();
-  const PROFILE_COIN_DOUBLE_TAP_MS = 320;
-  const HERO_HOLD_TARGET = 0.12;
+  const staticHero = useStaticHero();
   const landingRef = useRef(null);
   const touchStartRef = useRef(null);
-  const aboutSectionRef = useRef(null);
-  const flipNavigateTimeoutRef = useRef(null);
-  const coinInnerRef = useRef(null);
-  const coinAngleRef = useRef(0);
-  const isFlipTransitioningRef = useRef(false);
-  const lastCoinTapTsRef = useRef(0);
   const [heroProgress, setHeroProgress] = useState(0);
   const [heroHoldProgress, setHeroHoldProgress] = useState(0);
   const [activeBrainCategory, setActiveBrainCategory] = useState('projects');
@@ -79,18 +92,11 @@ function HomePage() {
     }
   }, [atlasGraphZoom]);
 
-  useEffect(
-    () => () => {
-      if (flipNavigateTimeoutRef.current) {
-        window.clearTimeout(flipNavigateTimeoutRef.current);
-      }
-    },
-    []
-  );
-
-  useEffect(() => {
-    router.prefetch('/alice-bd');
-  }, [router]);
+  useLayoutEffect(() => {
+    if (!staticHero) return;
+    setHeroProgress(1);
+    setHeroHoldProgress(HERO_HOLD_TARGET);
+  }, [staticHero]);
 
   useEffect(() => {
     if (!landingRef.current) return;
@@ -109,6 +115,8 @@ function HomePage() {
   }, [heroProgress]);
 
   useEffect(() => {
+    if (staticHero) return undefined;
+
     const stepProgress = (delta) => {
       setHeroProgress((prev) => {
         const next = Math.max(0, Math.min(1, prev + delta));
@@ -158,7 +166,6 @@ function HomePage() {
     };
 
     const onTouchMove = (event) => {
-      event.preventDefault();
       if (touchStartRef.current == null) return;
       const currentY = event.touches[0].clientY;
       const deltaY = touchStartRef.current - currentY;
@@ -208,7 +215,7 @@ function HomePage() {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [heroProgress, heroHoldProgress, HERO_HOLD_TARGET]);
+  }, [heroProgress, heroHoldProgress, staticHero]);
 
   const marqueeHighlights = [
     ...experiences.map((item) => ({ kind: 'experience', item })),
@@ -512,41 +519,6 @@ function HomePage() {
     visibleBrainNodeIds
   );
 
-  const triggerProfileCoinSecret = () => {
-    if (isFlipTransitioningRef.current) return;
-    isFlipTransitioningRef.current = true;
-    if (coinInnerRef.current) {
-      coinAngleRef.current += 900;
-      coinInnerRef.current.style.transform = `rotateY(${coinAngleRef.current}deg)`;
-    }
-    aboutSectionRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-    if (flipNavigateTimeoutRef.current) {
-      window.clearTimeout(flipNavigateTimeoutRef.current);
-    }
-    flipNavigateTimeoutRef.current = window.setTimeout(() => {
-      router.push('/alice-bd');
-    }, 900);
-  };
-
-  const handleProfileCoinClick = (event) => {
-    if (event.detail < 2) return;
-    triggerProfileCoinSecret();
-  };
-
-  const handleProfileCoinPointerUp = (event) => {
-    if (event.pointerType !== 'touch') return;
-    const now = Date.now();
-    if (now - lastCoinTapTsRef.current <= PROFILE_COIN_DOUBLE_TAP_MS) {
-      lastCoinTapTsRef.current = 0;
-      triggerProfileCoinSecret();
-      return;
-    }
-    lastCoinTapTsRef.current = now;
-  };
-
   const handleBrainCategory = (categoryId) => {
     const category = brainCategories.find((item) => item.id === categoryId);
     setActiveBrainCategory(categoryId);
@@ -563,7 +535,10 @@ function HomePage() {
   };
 
   return (
-    <div className="App landing-root" ref={landingRef}>
+    <div
+      className={`App landing-root${staticHero ? ' landing-root--static-hero' : ''}`}
+      ref={landingRef}
+    >
       <div className="landing-shell">
         <section className="hero-scroll-stage">
           <header className="landing-hero">
@@ -585,41 +560,17 @@ function HomePage() {
           </header>
         </section>
 
-        <section className="landing-section" ref={aboutSectionRef}>
+        <section className="landing-section">
           <h2>About Me</h2>
           <div className="about-layout about-flat">
             <div className="about-image-wrap">
-              <button
-                type="button"
-                className="about-profile-coin"
-                onClick={handleProfileCoinClick}
-                onPointerUp={handleProfileCoinPointerUp}
-                aria-label="Flip profile photo"
-              >
-                <span
-                  className="about-profile-coin-inner"
-                  ref={coinInnerRef}
-                >
-                  <span className="about-profile-face about-profile-face-front">
-                    <Image
-                      src={PROFILE_PHOTO}
-                      alt="Yi-An (Kimi) Chu profile"
-                      width={112}
-                      height={112}
-                      className="about-profile-image"
-                    />
-                  </span>
-                  <span className="about-profile-face about-profile-face-back">
-                    <Image
-                      src={PROFILE_FLIP_PHOTO_SRC}
-                      alt="Yi-An (Kimi) Chu alternate profile"
-                      width={112}
-                      height={112}
-                      className="about-profile-image"
-                    />
-                  </span>
-                </span>
-              </button>
+              <Image
+                src={PROFILE_PHOTO}
+                alt="Yi-An (Kimi) Chu profile"
+                width={112}
+                height={112}
+                className="about-profile-image"
+              />
             </div>
             <div className="about-copy">
               <p>
